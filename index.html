@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Sentence Construction Challenge</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-image: url('https://www.slidekit.com/wp-content/uploads/2024/08/Cute-Background.jpg');
+            --brand-color: #0ea5e9;
+            --brand-hover: #0284c7;
+            --card-bg: rgba(255, 255, 255, 0.92);
+            --text-dark: #1e293b;
+            --correct-green: #22c55e;
+            --wrong-red: #ef4444;
+            --accent-yellow: #f59e0b;
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Fredoka', sans-serif;
+            background: var(--bg-image) no-repeat center center fixed;
+            background-size: cover;
+            color: var(--text-dark);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            padding: 10px;
+            touch-action: none;
+        }
+
+        /* Home / Start Screen Layout */
+        #start-screen {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--bg-image) no-repeat center center fixed;
+            background-size: cover;
+            z-index: 500;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 25px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        #start-screen h1 {
+            font-size: 3.5rem;
+            color: #0369a1;
+            text-shadow: 2px 2px 0px #fff, 5px 5px 0px #bae6fd;
+            margin-bottom: 10px;
+            background: rgba(255, 255, 255, 0.7);
+            padding: 15px 30px;
+            border-radius: 20px;
+        }
+
+        .menu-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            width: 100%;
+            max-width: 350px;
+        }
+
+        /* Top HUD Layout */
+        #hud-container {
+            width: 100%;
+            max-width: 1100px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            z-index: 10;
+        }
+
+        .hud-card {
+            background: var(--card-bg);
+            padding: 8px 16px;
+            border-radius: 14px;
+            box-shadow: 0 4px 0 #cbd5e1;
+            font-size: 1.15rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border: 2px solid #e2e8f0;
+            backdrop-filter: blur(4px);
+        }
+
+        .score-val {
+            color: var(--brand-color);
+            font-weight: 700;
+            font-size: 1.3rem;
+        }
+
+        /* Arena View Management */
+        #arena {
+            width: 100%;
+            max-width: 1200px;
+            height: calc(100vh - 120px);
+            display: flex;
+            flex-direction: row;
+            gap: 15px;
+        }
+
+        /* Side-by-Side Left/Right Split Screen Configuration */
+        .split-mode {
+            flex-direction: row !important;
+            height: calc(100vh - 90px) !important;
+            max-width: 100% !important;
+        }
+
+        .split-mode .game-board-wrapper {
+            flex: 1;
+            width: 50%;
+            height: 100%;
+        }
+
+        .game-board-wrapper {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .player-tag {
+            display: none;
+            background: var(--brand-color);
+            color: white;
+            padding: 4px 14px;
+            border-radius: 10px 10px 0 0;
+            font-weight: 700;
+            align-self: flex-start;
+            margin-left: 20px;
+            font-size: 0.9rem;
+        }
+
+        .split-mode .player-tag {
+            display: block;
+        }
+
+        .player2-wrapper .player-tag {
+            background: var(--accent-yellow);
+        }
+
+        /* Main Game Board Styles */
+        .game-board {
+            width: 100%;
+            height: 100%;
+            background: var(--card-bg);
+            backdrop-filter: blur(4px);
+            border-radius: 24px;
+            border: 5px solid var(--brand-color);
+            box-shadow: 0 10px 0 #0c4a6e;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .player2-wrapper .game-board {
+            border-color: var(--accent-yellow);
+            box-shadow: 0 10px 0 #78350f;
+        }
+
+        .question-display {
+            font-size: 1.8rem;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 10px;
+            color: #0369a1;
+            text-shadow: 1px 1px 0px #fff;
+        }
+
+        .player2-wrapper .question-display {
+            color: #b45309;
+        }
+
+        .board-round-title {
+            font-size: 1rem;
+            color: #64748b;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        /* Target Slots Grid */
+        .slots-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            width: 100%;
+            min-height: 80px;
+            align-items: center;
+            position: relative;
+        }
+
+        .word-slot {
+            width: 130px;
+            height: 70px;
+            border: 3px dashed #cbd5e1;
+            border-radius: 14px;
+            background: rgba(248, 250, 252, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            transition: background-color 0.2s, border-color 0.2s;
+        }
+
+        .word-slot.highlight {
+            border-color: var(--brand-color);
+            background: #e0f2fe;
+            transform: scale(1.02);
+        }
+
+        /* Floating Score Indicator Animation */
+        .score-flash {
+            position: absolute;
+            color: var(--wrong-red);
+            font-weight: 700;
+            font-size: 1.8rem;
+            pointer-events: none;
+            z-index: 1000;
+            animation: floatUpFade 0.8s ease-out forwards;
+        }
+
+        @keyframes floatUpFade {
+            0% { opacity: 1; transform: translateY(0px) scale(1); }
+            100% { opacity: 0; transform: translateY(-40px) scale(1.2); }
+        }
+
+        /* Token Flashcards Container */
+        .cards-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+            width: 100%;
+            min-height: 130px;
+            padding: 12px;
+            background: rgba(241, 245, 249, 0.8);
+            border-radius: 16px;
+            border: 2px inset #e2e8f0;
+            align-items: center;
+            position: relative;
+        }
+
+        .word-card {
+            width: 120px;
+            height: 60px;
+            background: #ffffff;
+            border: 3px solid #94a3b8;
+            border-radius: 12px;
+            box-shadow: 0 5px 0 #94a3b8;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.3rem; 
+            font-weight: 700;   
+            cursor: grab;
+            position: relative;
+            touch-action: none;
+            z-index: 5;
+            color: var(--text-dark);
+            text-align: center;
+            padding: 4px;
+            will-change: transform;
+        }
+
+        .word-card.dragging {
+            z-index: 9999 !important;
+            box-shadow: 0 15px 25px rgba(0,0,0,0.25) !important;
+            cursor: grabbing;
+        }
+
+        .word-card.correct-placed {
+            border-color: var(--correct-green) !important;
+            box-shadow: 0 3px 0 #166534 !important;
+            background: #f0fdf4;
+            cursor: default;
+            transform: none !important;
+        }
+
+        .feedback-banner {
+            height: 35px;
+            font-size: 1.3rem;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        .controls-container {
+            display: flex;
+            gap: 15px;
+            min-height: 45px;
+        }
+
+        /* UI Buttons Custom Styles */
+        .btn {
+            font-family: 'Fredoka', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            padding: 8px 20px;
+            border-radius: 14px;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #0f172a;
+            transition: all 0.05s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #0f172a;
+        }
+
+        .btn-primary { background: var(--brand-color); color: white; box-shadow: 0 5px 0 #0369a1; }
+        .btn-primary:hover { background: var(--brand-hover); }
+        .btn-success { background: var(--correct-green); color: white; box-shadow: 0 5px 0 #166534; }
+        .btn-accent { background: var(--accent-yellow); color: white; box-shadow: 0 5px 0 #b45309; }
+
+        .btn-hidden { display: none !important; }
+
+        /* Navigation Utilities Panel */
+        #utility-dock {
+            position: fixed;
+            bottom: 15px;
+            right: 15px;
+            display: flex;
+            gap: 10px;
+            z-index: 100;
+        }
+
+        .dock-btn {
+            background: #64748b;
+            color: white;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #475569;
+            border: none;
+            font-size: 1.3rem;
+        }
+
+        /* Configuration Overlay Modals */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(4px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 600;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease;
+        }
+
+        .modal-overlay.open { opacity: 1; pointer-events: auto; }
+
+        .modal-content {
+            background: white;
+            padding: 25px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 550px;
+            border: 4px solid var(--brand-color);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .setting-group { margin-bottom: 12px; }
+        .setting-group label { display: block; font-weight: 600; margin-bottom: 4px; font-size: 0.95rem; }
+        .setting-group input[type="number"], .setting-group select {
+            width: 100%; padding: 8px; border-radius: 8px; border: 2px solid #cbd5e1; font-family: 'Fredoka';
+        }
+        .setting-group .checkbox-label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+
+        .results-card { text-align: center; width: 100%; }
+        .results-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 15px 0; }
+        .result-stat { background: #f8fafc; padding: 12px; border-radius: 12px; border: 2px solid #e2e8f0; }
+        .result-stat .num { font-size: 1.8rem; font-weight: 700; color: var(--brand-color); }
+
+        #confetti-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 550; }
+
+        /* Responsive optimization scaling for split screens */
+        @media (max-width: 1024px) {
+            .question-display { font-size: 1.3rem; }
+            .word-card { width: 100px; height: 50px; font-size: 1.1rem; }
+            .word-slot { width: 110px; height: 55px; }
+            .cards-container { min-height: 140px; }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Native Audio Integration -->
+    <audio id="bg-music" src="mixkit-children-happy-countdown-923.wav" loop></audio>
+
+    <!-- Start / Home Screen -->
+    <div id="start-screen">
+        <h1>Sentence Construction<br>Challenge!</h1>
+        <div class="menu-buttons">
+            <button id="btn-start-solo" class="btn btn-primary" style="font-size: 1.4rem; padding: 12px;">Single Player 🎒</button>
+            <button id="btn-start-team" class="btn btn-accent" style="font-size: 1.4rem; padding: 12px;">Left vs Right Team Race 👥</button>
+            <button id="btn-start-settings" class="btn" style="background:#64748b; color:white; box-shadow:0 5px 0 #475569;">Teacher Dashboard ⚙️</button>
+        </div>
+    </div>
+
+    <!-- HUD Control Bar -->
+    <div id="hud-container" class="btn-hidden">
+        <div id="round-indicator" class="hud-card">Round: 1/5</div>
+        <div id="timer-card" class="hud-card">⏱️: <span id="timer-val">30</span>s</div>
+        <div style="display:flex; gap:10px;">
+            <div id="score-card-a" class="hud-card">Player 1: <span id="score-val-a" class="score-val">0</span></div>
+            <div id="score-card-b" class="hud-card btn-hidden">Player 2: <span id="score-val-b" class="score-val">0</span></div>
+        </div>
+    </div>
+
+    <!-- Interactive Gameplay Container -->
+    <div id="arena">
+        <!-- Player 1 / Solo Workspace (Left Screen) -->
+        <div id="wrapper-p1" class="game-board-wrapper">
+            <div class="player-tag">Player 1 (Left Side)</div>
+            <div id="board-p1" class="game-board" data-player="A">
+                <div class="board-round-title" id="round-title-a"></div>
+                <div class="question-display">Loading Challenge...</div>
+                <div class="slots-container"></div>
+                <div class="cards-container"></div>
+                <div class="feedback-banner"></div>
+                <div class="controls-container">
+                    <button class="btn btn-primary btn-check">Check Answer</button>
+                    <button class="btn btn-success btn-next btn-hidden">Next Round 🎉</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Player 2 Workspace (Right Screen) -->
+        <div id="wrapper-p2" class="game-board-wrapper btn-hidden player2-wrapper">
+            <div class="player-tag">Player 2 (Right Side)</div>
+            <div id="board-p2" class="game-board" data-player="B">
+                <div class="board-round-title" id="round-title-b"></div>
+                <div class="question-display">Loading Challenge...</div>
+                <div class="slots-container"></div>
+                <div class="cards-container"></div>
+                <div class="feedback-banner"></div>
+                <div class="controls-container">
+                    <button class="btn btn-primary btn-check">Check Answer</button>
+                    <button class="btn btn-success btn-next btn-hidden">Next Round 🎉</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Global Utility Dock -->
+    <div id="utility-dock">
+        <button id="btn-fullscreen" class="dock-btn" title="Toggle Fullscreen">🖥️</button>
+        <button id="btn-home" class="dock-btn" title="Back to Home Screen">🏠</button>
+        <button id="settings-toggle" class="dock-btn" title="Teacher Settings">⚙️</button>
+    </div>
+
+    <!-- Teacher Configuration Panel -->
+    <div id="settings-modal" class="modal-overlay">
+        <div class="modal-content">
+            <h2 class="modal-title" style="margin-bottom:15px; color:#0369a1;">Teacher Dashboard</h2>
+            <div class="setting-group">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="setting-team-mode"> Enable Multiplayer Side-by-Side Screen Mode
+                </label>
+            </div>
+            <div class="setting-group">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="setting-diff-questions" checked> Provide Different Questions for Player 1 & 2
+                </label>
+            </div>
+            <div class="setting-group">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="setting-challenge-mode" checked> Challenge Mode (Don't wait for opponent to complete)
+                </label>
+            </div>
+            <div class="setting-group">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="setting-timer-toggle" checked> Enable Countdown Timer
+                </label>
+            </div>
+            <div class="setting-group">
+                <label class="setting-label" for="setting-time-limit">Round Time Limit (seconds)</label>
+                <input type="number" id="setting-time-limit" value="40" min="5" max="300">
+            </div>
+            <div class="setting-group">
+                <label class="setting-label" for="setting-rounds">Number of Rounds</label>
+                <input type="number" id="setting-rounds" value="5" min="1" max="20">
+            </div>
+            <div class="setting-group">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="setting-sound-toggle" checked> Sound Effects Enabled
+                </label>
+            </div>
+            <div style="display:flex; gap:10px; margin-top:20px;">
+                <button id="btn-settings-save" class="btn btn-success" style="flex:1;">Apply & Restart</button>
+                <button id="btn-settings-close" class="btn" style="background:#94a3b8; color:white; box-shadow:0 5px 0 #475569;">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Audio FX Mix Panel -->
+    <script>
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const bgMusic = document.getElementById('bg-music');
+
+        function playBackgroundMusic() {
+            if (!gameSettings.soundEnabled || !bgMusic) return;
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            
+            bgMusic.volume = 0.05; 
+            bgMusic.play().catch(err => {
+                console.log("Audio play postponed pending interaction context.", err);
+            });
+        }
+
+        function stopBackgroundMusic() {
+            if (bgMusic) {
+                bgMusic.pause();
+                bgMusic.currentTime = 0;
+            }
+        }
+
+        function playTone(freq, type, duration, vol=0.2) {
+            if (!gameSettings.soundEnabled) return;
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + duration);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + duration);
+        }
+
+        const soundEffects = {
+            pickup: () => playTone(440, 'triangle', 0.08, 0.2),
+            drop: () => playTone(330, 'triangle', 0.05, 0.2),
+            correctPlacement: () => {
+                playTone(523.25, 'sine', 0.1, 0.25);
+                setTimeout(() => playTone(659.25, 'sine', 0.15, 0.25), 80);
+            },
+            wrong: () => {
+                playTone(180, 'sawtooth', 0.2, 0.3);
+                setTimeout(() => playTone(150, 'sawtooth', 0.2, 0.3), 100);
+            },
+            win: () => {
+                const notes = [523.25, 659.25, 783.99, 1046.50];
+                notes.forEach((f, i) => setTimeout(() => playTone(f, 'sine', 0.3, 0.25), i * 120));
+            }
+        };
+    </script>
+
+    <!-- Game Mechanics & Logical Loops -->
+    <script>
+        const baseQuestions = [
+            { q: "Whose lunchbox is this?", a: ["It", "is", "my", "lunchbox."] },
+            { q: "Whose umbrella is that?", a: ["It", "is", "his", "umbrella."] },
+            { q: "Whose workbook is this?", a: ["It", "is", "her", "workbook."] },
+            { q: "Whose water bottle is that?", a: ["It", "is", "Anna’s", "water", "bottle."] },
+            { q: "Whose cap is this?", a: ["It", "is", "my", "cap."] },
+            { q: "Whose backpack is that?", a: ["It", "is", "Ben’s", "backpack."] },
+            { q: "Whose glasses are these?", a: ["They", "are", "my", "glasses."] },
+            { q: "Whose shoes are those?", a: ["They", "are", "his", "shoes."] },
+            { q: "Whose glasses are these?", a: ["They", "are", "her", "glasses."] },
+            { q: "Whose shoes are those?", a: ["They", "are", "Mia’s", "shoes."] }
+        ];
+
+        let gameSettings = { 
+            teamMode: false, 
+            diffQuestions: true, 
+            challengeMode: true, 
+            timerEnabled: true, 
+            timeLimit: 40, 
+            totalRounds: 5, 
+            soundEnabled: true 
+        };
+
+        let currentRoundIndexGlobal = 0;
+        let activeQuestionsPlayerA = [];
+        let activeQuestionsPlayerB = [];
+
+        let countdownTimer = null;
+        let timeRemaining = 0;
+
+        let playerStates = {
+            A: { roundIndex: 0, currentQuestion: null, selectedSlotsState: [], completed: false, score: 0, wrongAttempts: 0, correctStrikes: 0, roundStartTime: 0, gameFinished: false },
+            B: { roundIndex: 0, currentQuestion: null, selectedSlotsState: [], completed: false, score: 0, wrongAttempts: 0, correctStrikes: 0, roundStartTime: 0, gameFinished: false }
+        };
+
+        const feedbackStrings = {
+            positive: ["Great job!", "Excellent!", "Superb work!", "Spot on!"],
+            negative: ["Try again!", "You can do it!", "Give it another shot!", "Almost!"]
+        };
+
+        let pointerTrackMap = new Map();
+
+        window.addEventListener('DOMContentLoaded', () => {
+            setupMenuActions();
+            setupPointerEngine();
+            setupGlobalFeatures();
+        });
+
+        function setupMenuActions() {
+            document.getElementById('btn-start-solo').addEventListener('click', () => { gameSettings.teamMode = false; runGameInit(); });
+            document.getElementById('btn-start-team').addEventListener('click', () => { gameSettings.teamMode = true; runGameInit(); });
+            document.getElementById('btn-start-settings').addEventListener('click', () => document.getElementById('settings-modal').classList.add('open'));
+            
+            document.getElementById('btn-settings-close').addEventListener('click', () => document.getElementById('settings-modal').classList.remove('open'));
+            document.getElementById('btn-settings-save').addEventListener('click', () => {
+                gameSettings.teamMode = document.getElementById('setting-team-mode').checked;
+                gameSettings.diffQuestions = document.getElementById('setting-diff-questions').checked;
+                gameSettings.challengeMode = document.getElementById('setting-challenge-mode').checked;
+                gameSettings.timerEnabled = document.getElementById('setting-timer-toggle').checked;
+                gameSettings.timeLimit = parseInt(document.getElementById('setting-time-limit').value) || 40;
+                gameSettings.totalRounds = parseInt(document.getElementById('setting-rounds').value) || 5;
+                gameSettings.soundEnabled = document.getElementById('setting-sound-toggle').checked;
+                document.getElementById('settings-modal').classList.remove('open');
+                runGameInit();
+            });
+
+            document.getElementById('btn-home').addEventListener('click', () => {
+                clearInterval(countdownTimer);
+                stopBackgroundMusic();
+                document.getElementById('start-screen').classList.remove('btn-hidden');
+                document.getElementById('hud-container').classList.add('btn-hidden');
+            });
+        }
+
+        function setupGlobalFeatures() {
+            document.getElementById('settings-toggle').addEventListener('click', () => {
+                document.getElementById('setting-team-mode').checked = gameSettings.teamMode;
+                document.getElementById('setting-diff-questions').checked = gameSettings.diffQuestions;
+                document.getElementById('setting-challenge-mode').checked = gameSettings.challengeMode;
+                document.getElementById('setting-timer-toggle').checked = gameSettings.timerEnabled;
+                document.getElementById('setting-time-limit').value = gameSettings.timeLimit;
+                document.getElementById('setting-rounds').value = gameSettings.totalRounds;
+                document.getElementById('setting-sound-toggle').checked = gameSettings.soundEnabled;
+                document.getElementById('settings-modal').classList.add('open');
+            });
+
+            document.getElementById('btn-fullscreen').addEventListener('click', () => {
+                if (!document.fullscreenElement) {
+                    document.documentElement.requestFullscreen().catch(() => {});
+                } else {
+                    document.exitFullscreen();
+                }
+            });
+        }
+
+        function runGameInit() {
+            document.getElementById('start-screen').classList.add('btn-hidden');
+            document.getElementById('hud-container').classList.remove('btn-hidden');
+
+            activeQuestionsPlayerA = [...baseQuestions].sort(() => Math.random() - 0.5).slice(0, gameSettings.totalRounds);
+            if (gameSettings.diffQuestions) {
+                activeQuestionsPlayerB = [...baseQuestions].sort(() => Math.random() - 0.5).slice(0, gameSettings.totalRounds);
+            } else {
+                activeQuestionsPlayerB = [...activeQuestionsPlayerA];
+            }
+
+            currentRoundIndexGlobal = 0;
+
+            ['A', 'B'].forEach(p => {
+                playerStates[p].roundIndex = 0;
+                playerStates[p].score = 0;
+                playerStates[p].wrongAttempts = 0;
+                playerStates[p].correctStrikes = 0;
+                playerStates[p].gameFinished = false;
+                playerStates[p].completed = false;
+            });
+
+            document.getElementById('score-val-a').textContent = "0";
+            document.getElementById('score-val-b').textContent = "0";
+
+            if (gameSettings.teamMode) {
+                document.getElementById('arena').classList.add('split-mode');
+                document.getElementById('wrapper-p2').classList.remove('btn-hidden');
+                document.getElementById('score-card-b').classList.remove('btn-hidden');
+                document.getElementById('score-card-a').querySelector('span').previousSibling.textContent = "Player 1: ";
+            } else {
+                document.getElementById('arena').classList.remove('split-mode');
+                document.getElementById('wrapper-p2').classList.add('btn-hidden');
+                document.getElementById('score-card-b').classList.add('btn-hidden');
+                document.getElementById('score-card-a').querySelector('span').previousSibling.textContent = "Score: ";
+            }
+
+            document.getElementById('wrapper-p1').className = "game-board-wrapper";
+            document.getElementById('wrapper-p1').innerHTML = `
+                <div class="player-tag">Player 1 (Left Side)</div>
+                <div id="board-p1" class="game-board" data-player="A">
+                    <div class="board-round-title" id="round-title-a"></div>
+                    <div class="question-display">Loading Challenge...</div>
+                    <div class="slots-container"></div>
+                    <div class="cards-container"></div>
+                    <div class="feedback-banner"></div>
+                    <div class="controls-container">
+                        <button class="btn btn-primary btn-check">Check Answer</button>
+                        <button class="btn btn-success btn-next btn-hidden">Next Round 🎉</button>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('wrapper-p2').className = "game-board-wrapper btn-hidden player2-wrapper";
+            document.getElementById('wrapper-p2').innerHTML = `
+                <div class="player-tag">Player 2 (Right Side)</div>
+                <div id="board-p2" class="game-board" data-player="B">
+                    <div class="board-round-title" id="round-title-b"></div>
+                    <div class="question-display">Loading Challenge...</div>
+                    <div class="slots-container"></div>
+                    <div class="cards-container"></div>
+                    <div class="feedback-banner"></div>
+                    <div class="controls-container">
+                        <button class="btn btn-primary btn-check">Check Answer</button>
+                        <button class="btn btn-success btn-next btn-hidden">Next Round 🎉</button>
+                    </div>
+                </div>
+            `;
+            if (gameSettings.teamMode) {
+                document.getElementById('wrapper-p2').classList.remove('btn-hidden');
+            }
+
+            document.getElementById('timer-card').style.display = gameSettings.timerEnabled ? 'flex' : 'none';
+            
+            if (gameSettings.challengeMode || !gameSettings.teamMode) {
+                buildRoundCycleForPlayer('A');
+                if (gameSettings.teamMode) {
+                    buildRoundCycleForPlayer('B');
+                }
+                startGlobalTimerEngine();
+            } else {
+                buildSynchronousRoundCycle();
+            }
+        }
+
+        function startGlobalTimerEngine() {
+            clearInterval(countdownTimer);
+            if (!gameSettings.timerEnabled) return;
+
+            timeRemaining = gameSettings.timeLimit;
+            document.getElementById('timer-val').textContent = timeRemaining;
+            document.getElementById('round-indicator').textContent = "Challenge Active!";
+
+            countdownTimer = setInterval(() => {
+                timeRemaining--;
+                document.getElementById('timer-val').textContent = timeRemaining;
+                if (timeRemaining <= 0) {
+                    clearInterval(countdownTimer);
+                    handleTimeOutExhaustion();
+                }
+            }, 1000);
+        }
+
+        function buildRoundCycleForPlayer(pKey) {
+            const state = playerStates[pKey];
+            if (state.roundIndex >= gameSettings.totalRounds) {
+                state.gameFinished = true;
+                checkAndEndGameMatrix();
+                return;
+            }
+
+            const boardEl = pKey === 'A' ? document.getElementById('board-p1') : document.getElementById('board-p2');
+            document.getElementById(`round-title-${pKey.toLowerCase()}`).textContent = `Round ${state.roundIndex + 1} of ${gameSettings.totalRounds}`;
+            
+            setupPlayerBoard(pKey, boardEl);
+            playBackgroundMusic();
+        }
+
+        function buildSynchronousRoundCycle() {
+            clearInterval(countdownTimer);
+            if (currentRoundIndexGlobal >= gameSettings.totalRounds) {
+                renderEndGameReport();
+                return;
+            }
+
+            document.getElementById('round-indicator').textContent = `Round: ${currentRoundIndexGlobal + 1}/${gameSettings.totalRounds}`;
+            document.getElementById('round-title-a').textContent = `Round ${currentRoundIndexGlobal + 1}`;
+            document.getElementById('round-title-b').textContent = `Round ${currentRoundIndexGlobal + 1}`;
+
+            playerStates.A.roundIndex = currentRoundIndexGlobal;
+            setupPlayerBoard('A', document.getElementById('board-p1'));
+            
+            if (gameSettings.teamMode) {
+                playerStates.B.roundIndex = currentRoundIndexGlobal;
+                setupPlayerBoard('B', document.getElementById('board-p2'));
+            }
+
+            playBackgroundMusic();
+
+            if (gameSettings.timerEnabled) {
+                timeRemaining = gameSettings.timeLimit;
+                document.getElementById('timer-val').textContent = timeRemaining;
+                countdownTimer = setInterval(() => {
+                    timeRemaining--;
+                    document.getElementById('timer-val').textContent = timeRemaining;
+                    if (timeRemaining <= 0) {
+                        clearInterval(countdownTimer);
+                        handleTimeOutExhaustion();
+                    }
+                }, 1000);
+            }
+        }
+
+        function setupPlayerBoard(pKey, boardEl) {
+            const state = playerStates[pKey];
+            const qList = pKey === 'A' ? activeQuestionsPlayerA : activeQuestionsPlayerB;
+            
+            state.currentQuestion = qList[state.roundIndex];
+            state.selectedSlotsState = new Array(state.currentQuestion.a.length).fill(null);
+            state.completed = false;
+            state.roundStartTime = Date.now();
+
+            boardEl.querySelector('.feedback-banner').innerHTML = "";
+            boardEl.querySelector('.btn-next').classList.add('btn-hidden');
+            boardEl.querySelector('.btn-check').classList.remove('btn-hidden');
+            boardEl.querySelector('.question-display').textContent = state.currentQuestion.q;
+
+            const slotsContainer = boardEl.querySelector('.slots-container');
+            const cardsContainer = boardEl.querySelector('.cards-container');
+            slotsContainer.innerHTML = "";
+            cardsContainer.innerHTML = "";
+
+            state.currentQuestion.a.forEach((_, idx) => {
+                const slot = document.createElement('div');
+                slot.classList.add('word-slot');
+                slot.dataset.index = idx;
+                slotsContainer.appendChild(slot);
+            });
+
+            let randomizedTokens = [...state.currentQuestion.a].sort(() => Math.random() - 0.5);
+            if (JSON.stringify(randomizedTokens) === JSON.stringify(state.currentQuestion.a) && randomizedTokens.length > 1) {
+                randomizedTokens.reverse();
+            }
+
+            randomizedTokens.forEach((word, idx) => {
+                const card = document.createElement('div');
+                card.classList.add('word-card');
+                card.textContent = word;
+                card.id = `card-${pKey}-${idx}`;
+                card.dataset.word = word;
+                cardsContainer.appendChild(card);
+            });
+
+            boardEl.querySelector('.btn-check').onclick = () => evaluateSubmission(pKey, boardEl);
+            boardEl.querySelector('.btn-next').onclick = () => progressNextRound(pKey);
+        }
+
+        /* Fluid Zero-Snap Drag & Drop Pointer Mechanics Engine */
+        function setupPointerEngine() {
+            document.addEventListener('pointerdown', (e) => {
+                const card = e.target.closest('.word-card');
+                if (!card || card.classList.contains('correct-placed')) return;
+
+                e.preventDefault();
+                card.setPointerCapture(e.pointerId); 
+                soundEffects.pickup();
+
+                const boardWrapper = card.closest('.game-board');
+                const pKey = boardWrapper.dataset.player;
+                
+                // Track exact micro-offsets relative to inner boundaries of card to avoid cursor jumping
+                const cardRect = card.getBoundingClientRect();
+                const offsetX = e.clientX - cardRect.left;
+                const offsetY = e.clientY - cardRect.top;
+
+                const trackingData = {
+                    element: card,
+                    pKey: pKey,
+                    boardWrapper: boardWrapper,
+                    startX: e.clientX,
+                    startY: e.clientY,
+                    offsetX: offsetX,
+                    offsetY: offsetY,
+                    cardWidth: cardRect.width,
+                    cardHeight: cardRect.height,
+                    currentX: 0,
+                    currentY: 0,
+                    originalParent: card.parentElement
+                };
+
+                pointerTrackMap.set(e.pointerId, trackingData);
+                card.classList.add('dragging');
+                card.style.transform = `translate3d(0px, 0px, 0px) scale(1.1)`;
+
+                if (trackingData.originalParent.classList.contains('word-slot')) {
+                    const idx = trackingData.originalParent.dataset.index;
+                    playerStates[pKey].selectedSlotsState[idx] = null;
+                }
+            });
+
+            document.addEventListener('pointermove', (e) => {
+                if (!pointerTrackMap.has(e.pointerId)) return;
+                const data = pointerTrackMap.get(e.pointerId);
+
+                data.currentX = e.clientX - data.startX;
+                data.currentY = e.clientY - data.startY;
+
+                data.element.style.transform = `translate3d(${data.currentX}px, ${data.currentY}px, 0px) scale(1.1)`;
+
+                data.boardWrapper.querySelectorAll('.word-slot').forEach(s => s.classList.remove('highlight'));
+                
+                // Center-point lookup mapping calculated instantly using individual client interactions
+                const lookaheadX = e.clientX - data.offsetX + (data.cardWidth / 2);
+                const lookaheadY = e.clientY - data.offsetY + (data.cardHeight / 2);
+                
+                const slot = findIntersectingSlot(lookaheadX, lookaheadY, data.boardWrapper);
+                if (slot && !playerStates[data.pKey].selectedSlotsState[slot.dataset.index]) {
+                    slot.classList.add('highlight');
+                }
+            });
+
+            document.addEventListener('pointerup', (e) => {
+                if (!pointerTrackMap.has(e.pointerId)) return;
+                const data = pointerTrackMap.get(e.pointerId);
+                pointerTrackMap.delete(e.pointerId);
+
+                soundEffects.drop();
+                data.element.classList.remove('dragging');
+                data.element.style.transform = '';
+
+                data.boardWrapper.querySelectorAll('.word-slot').forEach(s => s.classList.remove('highlight'));
+                
+                const lookaheadX = e.clientX - data.offsetX + (data.cardWidth / 2);
+                const lookaheadY = e.clientY - data.offsetY + (data.cardHeight / 2);
+                const slot = findIntersectingSlot(lookaheadX, lookaheadY, data.boardWrapper);
+
+                if (slot) {
+                    const slotIdx = parseInt(slot.dataset.index);
+                    const state = playerStates[data.pKey];
+
+                    if (state.currentQuestion.a[slotIdx] === data.element.dataset.word && !state.selectedSlotsState[slotIdx]) {
+                        slot.appendChild(data.element);
+                        data.element.classList.add('correct-placed');
+                        state.selectedSlotsState[slotIdx] = data.element;
+                        soundEffects.correctPlacement();
+                        modifyScore(data.pKey, 2);
+                    } else {
+                        // Flashes the structural error directly over the specific container box element
+                        flashMinusOneIndicator(slot);
+                        data.boardWrapper.querySelector('.cards-container').appendChild(data.element);
+                        triggerFeedbackFlash(data.boardWrapper, false);
+                        modifyScore(data.pKey, -1);
+                    }
+                } else {
+                    if (data.originalParent.classList.contains('word-slot')) {
+                        data.boardWrapper.querySelector('.cards-container').appendChild(data.element);
+                        modifyScore(data.pKey, -1);
+                    } else {
+                        data.boardWrapper.querySelector('.cards-container').appendChild(data.element);
+                    }
+                }
+            });
+
+            document.addEventListener('pointercancel', (e) => {
+                if (!pointerTrackMap.has(e.pointerId)) return;
+                const data = pointerTrackMap.get(e.pointerId);
+                pointerTrackMap.delete(e.pointerId);
+                data.element.classList.remove('dragging');
+                data.element.style.transform = '';
+                data.boardWrapper.querySelector('.cards-container').appendChild(data.element);
+            });
+        }
+
+        function findIntersectingSlot(x, y, scopeElement) {
+            const slots = scopeElement.querySelectorAll('.word-slot');
+            for (let slot of slots) {
+                const rect = slot.getBoundingClientRect();
+                if (x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom) {
+                    return slot;
+                }
+            }
+            return null;
+        }
+
+        /* Appends and animates a floating "-1" directly on the box element */
+        function flashMinusOneIndicator(targetSlot) {
+            const flash = document.createElement('div');
+            flash.classList.add('score-flash');
+            flash.textContent = '-1';
+            
+            targetSlot.appendChild(flash);
+            
+            // Auto-clean particle footprint when animation ends
+            setTimeout(() => {
+                flash.remove();
+            }, 800);
+        }
+
+        function evaluateSubmission(pKey, boardEl) {
+            const state = playerStates[pKey];
+            const activeSlotsCount = state.selectedSlotsState.filter(item => item !== null).length;
+
+            if (activeSlotsCount < state.currentQuestion.a.length) {
+                showFeedbackMessage(boardEl, "Fill all boxes first!", 'negative');
+                soundEffects.wrong();
+                return;
+            }
+
+            state.completed = true;
+            state.correctStrikes++;
+            
+            const basePointsEarned = 2;
+            let finalPointsDelta = basePointsEarned;
+            const elapsedSeconds = (Date.now() - state.roundStartTime) / 1000;
+            let displayMsg = getRandomFeedback(true);
+
+            if (elapsedSeconds <= 5.0) {
+                finalPointsDelta += 2; 
+                displayMsg += " ⚡ 5-Sec Speed Bonus +2! ⚡";
+            }
+
+            showFeedbackMessage(boardEl, displayMsg, 'positive');
+            soundEffects.win();
+            triggerConfettiBurst();
+
+            boardEl.querySelector('.btn-check').classList.add('btn-hidden');
+            modifyScore(pKey, finalPointsDelta);
+
+            if (!gameSettings.teamMode) {
+                stopBackgroundMusic();
+                boardEl.querySelector('.btn-next').classList.remove('btn-hidden');
+            } else {
+                if (gameSettings.challengeMode) {
+                    setTimeout(() => {
+                        state.roundIndex++;
+                        buildRoundCycleForPlayer(pKey);
+                    }, 1500);
+                } else {
+                    if (playerStates.A.completed && playerStates.B.completed) {
+                        stopBackgroundMusic();
+                        setTimeout(() => progressNextRoundCombined(), 1500);
+                    } else {
+                        showFeedbackMessage(boardEl, "Completed! Waiting for opponent...", 'positive');
+                    }
+                }
+            }
+        }
+
+        function progressNextRound(pKey) {
+            if (gameSettings.challengeMode || !gameSettings.teamMode) {
+                playerStates[pKey].roundIndex++;
+                buildRoundCycleForPlayer(pKey);
+            } else {
+                currentRoundIndexGlobal++;
+                buildSynchronousRoundCycle();
+            }
+        }
+
+        function progressNextRoundCombined() {
+            currentRoundIndexGlobal++;
+            buildSynchronousRoundCycle();
+        }
+
+        function modifyScore(pKey, delta) {
+            const state = playerStates[pKey];
+            if (delta > 0) {
+                state.score += delta;
+            } else {
+                state.wrongAttempts++;
+                state.score = Math.max(0, state.score + delta); // Keep floor at 0
+            }
+            document.getElementById('score-val-a').textContent = playerStates.A.score;
+            document.getElementById('score-val-b').textContent = playerStates.B.score;
+        }
+
+        function triggerFeedbackFlash(boardEl, isCorrect) {
+            showFeedbackMessage(boardEl, getRandomFeedback(isCorrect), isCorrect ? 'positive' : 'negative');
+        }
+
+        function showFeedbackMessage(boardEl, msg, type) {
+            const banner = boardEl.querySelector('.feedback-banner');
+            banner.textContent = msg;
+            banner.style.color = type === 'positive' ? 'var(--correct-green)' : 'var(--wrong-red)';
+        }
+
+        function getRandomFeedback(isCorrect) {
+            const lines = isCorrect ? feedbackStrings.positive : feedbackStrings.negative;
+            return lines[Math.floor(Math.random() * lines.length)];
+        }
+
+        function handleTimeOutExhaustion() {
+            soundEffects.wrong();
+            stopBackgroundMusic();
+            document.querySelectorAll('.game-board').forEach(board => {
+                showFeedbackMessage(board, "Time's up!", 'negative');
+                board.querySelectorAll('.word-card').forEach(c => c.classList.add('correct-placed'));
+                board.querySelector('.btn-check').classList.add('btn-hidden');
+            });
+
+            if (gameSettings.teamMode && !gameSettings.challengeMode) {
+                setTimeout(() => progressNextRoundCombined(), 2000);
+            } else if (gameSettings.teamMode && gameSettings.challengeMode) {
+                setTimeout(() => {
+                    playerStates.A.gameFinished = true;
+                    playerStates.B.gameFinished = true;
+                    renderEndGameReport();
+                }, 2000);
+            } else {
+                document.getElementById('board-p1').querySelector('.btn-next').classList.remove('btn-hidden');
+            }
+        }
+
+        function checkAndEndGameMatrix() {
+            if (!gameSettings.teamMode && playerStates.A.gameFinished) {
+                renderEndGameReport();
+                return;
+            }
+            if (gameSettings.teamMode && playerStates.A.gameFinished && playerStates.B.gameFinished) {
+                renderEndGameReport();
+            } else if (gameSettings.teamMode) {
+                const activePlayer = playerStates.A.gameFinished ? 'B' : 'A';
+                const finishedBoard = document.getElementById(activePlayer === 'A' ? 'board-p1' : 'board-p2');
+                showFeedbackMessage(finishedBoard, "Finished! Waiting for opponent...", 'positive');
+            }
+        }
+
+        function renderEndGameReport() {
+            clearInterval(countdownTimer);
+            stopBackgroundMusic();
+            document.getElementById('hud-container').classList.add('btn-hidden');
+            
+            let summaryHeadline = "Challenge Complete!";
+            let breakdownMarkup = "";
+
+            if (gameSettings.teamMode) {
+                if (playerStates.A.score > playerStates.B.score) summaryHeadline = "🏆 Player 1 (Left Side) Wins!";
+                else if (playerStates.B.score > playerStates.A.score) summaryHeadline = "🏆 Player 2 (Right Side) Wins!";
+                else summaryHeadline = "🤝 Spectacular Tie!";
+
+                breakdownMarkup = `
+                    <div class="result-stat"><div class="num">${playerStates.A.score}</div><div>Player 1 Score</div></div>
+                    <div class="result-stat"><div class="num">${playerStates.B.score}</div><div>Player 2 Score</div></div>
+                    <div class="result-stat"><div class="num">${playerStates.A.wrongAttempts + playerStates.B.wrongAttempts}</div><div>Total Mistakes</div></div>
+                    <div class="result-stat"><div class="num">${gameSettings.totalRounds}</div><div>Rounds Played</div></div>
+                `;
+            } else {
+                summaryHeadline = playerStates.A.score >= (gameSettings.totalRounds * 5) ? "Incredible Work! 🌟" : "Great Job! 👍";
+                breakdownMarkup = `
+                    <div class="result-stat"><div class="num">${playerStates.A.score}</div><div>Final Score</div></div>
+                    <div class="result-stat"><div class="num">${playerStates.A.correctStrikes}</div><div>Sentences Formed</div></div>
+                    <div class="result-stat"><div class="num">${playerStates.A.wrongAttempts}</div><div>Incorrect Attempts</div></div>
+                    <div class="result-stat"><div class="num">${gameSettings.totalRounds}</div><div>Total Rounds</div></div>
+                `;
+            }
+
+            document.getElementById('arena').classList.remove('split-mode');
+            document.getElementById('wrapper-p2').classList.add('btn-hidden');
+            
+            document.getElementById('wrapper-p1').className = "game-board-wrapper";
+            document.getElementById('wrapper-p1').innerHTML = `
+                <div class="game-board results-card" style="padding: 30px;">
+                    <h2 class="question-display" style="font-size: 2.5rem; margin-bottom: 15px;">${summaryHeadline}</h2>
+                    <div class="results-grid">${breakdownMarkup}</div>
+                    <button id="btn-replay-game" class="btn btn-success" style="padding: 12px 35px; font-size: 1.4rem; margin-top:10px;">Play Again 🔄</button>
+                </div>
+            `;
+
+            soundEffects.win();
+            triggerConfettiBurst();
+
+            document.getElementById('btn-replay-game').addEventListener('click', () => {
+                location.reload();
+            });
+        }
+
+        /* Particle Engine Layouts */
+        const canvas = document.getElementById('confetti-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function triggerConfettiBurst() {
+            particles = [];
+            const colors = ['#0ea5e9', '#22c55e', '#f59e0b', '#ef4444', '#ec4899'];
+            for (let i = 0; i < 100; i++) {
+                particles.push({
+                    x: canvas.width / 2, y: canvas.height / 3,
+                    vx: (Math.random() - 0.5) * 14, vy: (Math.random() - 0.7) * 14,
+                    radius: Math.random() * 4 + 4, color: colors[Math.floor(Math.random() * colors.length)],
+                    alpha: 1
+                });
+            }
+            requestAnimationFrame(renderConfettiStep);
+        }
+
+        function renderConfettiStep() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            let active = false;
+            particles.forEach(p => {
+                if (p.alpha <= 0) return;
+                active = true;
+                p.x += p.vx; p.y += p.vy; p.vy += 0.25; p.alpha -= 0.015;
+                ctx.save();
+                ctx.globalAlpha = p.alpha;
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            });
+            if (active) requestAnimationFrame(renderConfettiStep);
+        }
+    </script>
+</body>
+</html>
